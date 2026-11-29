@@ -3,6 +3,26 @@
 Every APK build that goes out gets a version, starting at v1. See `CLAUDE.md` for the release
 checklist (what has to be bumped/updated together).
 
+## v10 — 2026-11-29
+
+Look and usability pass by Yaniv's `pro-ui-principles` (the Google look itself is unchanged: same colours, fonts, cards).
+
+- **Day tiles at the top now answer one question across all places:** which day, and whether it rained (past) or is expected to
+  rain (ahead) in any of them (blue dot; the spoken label says in how many places). They used to show the icon and high/low of
+  one "focused" place, which was ambiguous and repeated what every card's own day row already says. Tiles are shorter (76 instead
+  of 88 px); the focus outline on a card, which no longer means anything, is gone.
+- **Tapping a place's name opens its detail** (was: set the focus). The whole header is one 1-tap target next to "פירוט".
+- **No empty gap in the hourly strip:** when none of the visible hours has rain to show, the rain row between temperature and
+  icon disappears (every card is ~26 px shorter on a dry day).
+- **Empty state has one primary action:** the "הוסף עיר" button; the + button and the header "הוספת מקום" link appear only once
+  there is at least one place.
+- **Detail sheet:** the rain chart opens by itself only on a day with rain; on a dry day it stays folded instead of showing an
+  empty box.
+- **Settings in three labelled groups** (display, units, data).
+- **Press feedback** on tiles, hours, chips, buttons and the + button; reduced-motion respected; **contrast**: secondary text
+  and the grey notes now reach 4.5:1 (the footer and notes were 3.4–3.9:1), and the bars for "zero" are visible; the drag handle is
+  44 px wide; the selected hour announces itself to screen readers.
+
 ## v9 — 2026-10-26
 
 Google source: far fewer calls (the key's quota ran out quickly).

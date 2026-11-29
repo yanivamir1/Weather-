@@ -32,7 +32,6 @@ const state = {
   hourDay: 0,      // the day of the selected hour (differs from `day` when a strip spilled into the next day)
   hour: new Date().getHours(),
   hourFromData: false,
-  focusKey: null,
   resetDays: true,  // scroll the day tiles so that today is the first tile
   revealDay: false, // scroll the selected day tile into view after a tap on it
   resetStrip: true, // put the strips back at their first column
@@ -53,7 +52,6 @@ function places() {
 }
 const rows = () => places().map((p) => ({ ...p, data: state.data[p.key] || null }));
 const anyData = () => Object.values(state.data)[0] || null;
-const focusRow = (rs) => rs.find((r) => r.key === state.focusKey) || rs[0] || null;
 
 // ---------- data ----------
 function loadFromCache() {
@@ -107,8 +105,8 @@ async function refresh(force, manual = false) {
 }
 
 // ---------- rendering ----------
-function headerHtml() {
-  return `<div class="gp-loc"><span class="gp-dot"></span><span class="gp-locname">כל המקומות</span><span class="gp-sep">·</span><button class="gp-link" data-act="add">הוספת מקום</button></div>
+function headerHtml(hasPlaces) {
+  return `<div class="gp-loc"><span class="gp-dot"></span><span class="gp-locname">כל המקומות</span>${hasPlaces ? '<span class="gp-sep">·</span><button class="gp-link" data-act="add">הוספת מקום</button>' : ''}</div>
     <div class="gp-h1"><h1>מזג אוויר</h1><div class="gp-hb"><button class="gp-menu${state.loading ? ' spin' : ''}" data-act="refresh" aria-label="רענון">${icon('gi-refresh')}</button><button class="gp-menu" data-act="settings" aria-label="הגדרות">${icon('gi-dots')}</button></div></div>`;
 }
 
@@ -135,10 +133,9 @@ function render() {
   const prevDayStrip = firstDays ? firstDays.scrollLeft : null;
 
   const rs = rows();
-  const f = focusRow(rs);
-  if (f) state.focusKey = f.key;
   const ref = anyData();
-  let html = '<div class="ptr" id="ptr">משחרר לרענון…</div>' + headerHtml();
+  let html = '<div class="ptr" id="ptr">משחרר לרענון…</div>' + headerHtml(rs.length > 0);
+  $('#fab').hidden = !rs.length; // with no place the one primary action is the button in the middle of the screen
 
   if (!rs.length) {
     html += `<div class="gp-empty"><h2>איפה מזג האוויר?</h2>
@@ -149,13 +146,13 @@ function render() {
     const avail = loaded.length ? Math.min(state.settings.pastDays, ...loaded.map((r) => pastDaysAvailable(r.data))) : 0;
     if (state.day < -avail) { state.day = 0; state.hourDay = 0; state.hour = ref ? nowHour(ref) : state.hour; }
     if (ref) {
-      html += `<div class="gp-days" id="days">${dayTilesHtml({ todayIso: nowDate(ref), pastDays: avail, selected: state.day, focusData: f ? f.data : null, rows: rs })}</div>`;
+      html += `<div class="gp-days" id="days">${dayTilesHtml({ todayIso: nowDate(ref), pastDays: avail, selected: state.day, rows: rs })}</div>`;
     }
     if (!loaded.length && state.failed) {
       html += `<div class="gp-errbox"><span>לא הצלחתי להביא נתונים. בדוק את החיבור לאינטרנט.</span><button class="gp-tonal" data-act="refresh">נסה שוב</button></div>`;
     }
     const s = { day: state.day, hourDay: state.hourDay, hour: state.hour, avail, dayTemps: state.settings.dayTemps };
-    html += rs.map((r) => placeCard(r, r.data, s, rs.length > 1 && r.key === state.focusKey, state.saved.length > 1)).join('');
+    html += rs.map((r) => placeCard(r, r.data, s, state.saved.length > 1)).join('');
   }
   html += footerHtml();
   list.innerHTML = html;
@@ -209,7 +206,6 @@ function openDetail(key) {
   const rs = rows();
   const r = rs.find((x) => x.key === key);
   if (!r || !r.data) return;
-  state.focusKey = key;
   state.sheetKey = key;
   const idx = state.saved.findIndex((p) => p.key === key);
   const ctx = { canUp: idx > 0, canDown: idx >= 0 && idx < state.saved.length - 1 };
@@ -222,7 +218,6 @@ function addPlace(p) {
   if (places().some((x) => x.key === p.key)) return;
   state.saved.push({ key: p.key, id: p.id, name: p.name, sub: p.sub, lat: p.lat, lon: p.lon });
   savePlaces(state.saved);
-  state.focusKey = p.key;
   render();
   refresh(true);
   toast(`נוסף: ${p.name}`);
@@ -278,7 +273,6 @@ async function enableGps() {
   state.settings = { ...state.settings, showGps: true };
   saveSettings(state.settings);
   saveGps(state.gps);
-  state.focusKey = 'gps';
   render();
   refresh(true);
   reverseGeocode(r.lat, r.lon).then((name) => {
@@ -340,12 +334,10 @@ document.addEventListener('click', (e) => {
   switch (t.dataset.act) {
     case 'day': setDay(+t.dataset.d); break;
     case 'hour':
-      state.focusKey = t.dataset.key;
       state.hourDay = +t.dataset.d;
       state.hour = +t.dataset.h;
       render();
       break;
-    case 'focus': state.focusKey = t.dataset.key; render(); break;
     case 'open': openDetail(t.dataset.key); break;
     case 'refresh': refresh(true, true); break;
     case 'settings': showSettings(); break;

@@ -32,10 +32,11 @@ export function detailHtml(place, data, s, ctx) {
     const v = fn(y), pct = Math.max(0, Math.min(100, (v / scale) * 100));
     return { h, v: v <= 0 ? 0 : pct, text: text(y), sel: h === s.hour };
   });
+  const wetDay = hours.some((y) => y && (y.past ? (y.rain || 0) >= 0.2 : (y.prob || 0) >= 30)); // a chart with nothing in it is not worth the room
   let accs = '', stats = '';
   if (x) {
     const rainVal = x.past ? mmSentence(x.rain) : `${x.prob == null ? 0 : x.prob}%`;
-    accs = accordion('rain', 'gi-rain', 'משקעים', rainVal, bars((y) => (y.past ? Math.min(y.rain || 0, 4) * 25 : y.prob || 0), 100, (y) => (y.past ? mmSentence(y.rain) : (y.prob || 0) + '%')), true)
+    accs = accordion('rain', 'gi-rain', 'משקעים', rainVal, bars((y) => (y.past ? Math.min(y.rain || 0, 4) * 25 : y.prob || 0), 100, (y) => (y.past ? mmSentence(y.rain) : (y.prob || 0) + '%')), wetDay)
       + accordion('wind', 'gi-wind', 'רוח', `${windNum(x.wind)} ${windUnit()}`, bars((y) => y.wind || 0, 40, (y) => windNum(y.wind) + ' ' + windUnit()), false)
       + accordion('hum', 'gi-drop', 'לחות', `${Math.round(x.hum)}%`, bars((y) => y.hum || 0, 100, (y) => Math.round(y.hum) + '%'), false)
       + accordion('uv', 'gi-sun', 'UV', `${Math.round(x.uv || 0)} · ${uvLabel(x.uv || 0)}`, bars((y) => y.uv || 0, 10, (y) => String(Math.round(y.uv || 0))), false);

@@ -24,14 +24,17 @@ export function openSettings(settings, { onChange, onKey, googleInfo }) {
   const html = (s) => `<div class="grab"></div>
     <div class="gs-top"><h2>הגדרות</h2><button class="gp-menu" data-act="close-sheet" aria-label="סגור">${icon('gi-close')}</button></div>
     <div class="gs-set">
+      <h3 class="gs-grp">תצוגה</h3>
       <div class="row col"><span class="sl">גודל טקסט</span>${seg('textSize', s.textSize, [[0, 'קטן'], [1, 'רגיל'], [2, 'גדול'], [3, 'גדול מאוד'], [4, 'ענק']])}</div>
       <div class="row col"><span class="sl">רווח בין השורות</span>${seg('density', s.density, [[0, 'צפוף מאוד'], [1, 'צפוף'], [2, 'מצומצם'], [3, 'רגיל']])}</div>
-      <div class="row col"><span class="sl">מקור התחזית</span>${seg('source', s.source, [['om', 'Open-Meteo'], ['google', 'Google']])}</div>
-      ${s.source === 'google' ? googleBlock(googleInfo()) : ''}
+      <div class="row"><span class="sl">גבוהה ונמוכה לכל יום</span>${seg('dayTemps', s.dayTemps, [[true, 'מוצג'], [false, 'מוסתר']])}</div>
+      <h3 class="gs-grp">יחידות</h3>
       <div class="row"><span class="sl">טמפרטורה</span>${seg('temp', s.temp, [['c', '°C'], ['f', '°F']])}</div>
       <div class="row"><span class="sl">רוח</span>${seg('wind', s.wind, [['kmh', 'קמ״ש'], ['ms', 'מ׳/ש׳'], ['mph', 'mph']])}</div>
+      <h3 class="gs-grp">נתונים</h3>
+      <div class="row col"><span class="sl">מקור התחזית</span>${seg('source', s.source, [['om', 'Open-Meteo'], ['google', 'Google']])}</div>
+      ${s.source === 'google' ? googleBlock(googleInfo()) : ''}
       <div class="row"><span class="sl">ימים אחורה (מה היה)</span>${seg('pastDays', s.pastDays, [[3, '3'], [7, '7'], [14, '14'], [30, '30']])}</div>
-      <div class="row"><span class="sl">גבוהה ונמוכה לכל יום</span>${seg('dayTemps', s.dayTemps, [[true, 'מוצג'], [false, 'מוסתר']])}</div>
       <div class="row"><span class="sl">המיקום שלי</span>${seg('showGps', s.showGps, [[true, 'מוצג'], [false, 'מוסתר']])}</div>
     </div>
     <div class="gs-about">מזג אוויר ${APP_VERSION}<br>נתונים: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). תחזית אופציונלית: Google Weather API, במפתח שלך.<br>רשימת יישובי ישראל: הלשכה המרכזית לסטטיסטיקה, וקואורדינטות מ-<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).<br>ימי עבר ושעות עבר מבוססים על ניתוח של מודלי מזג האוויר, לא על מד גשם.</div>`;

@@ -2,8 +2,6 @@
 // the focused place; a small blue dot marks past days on which it rained somewhere.
 import { WEEKDAY_FULL, WEEKDAY_SHORT, addDays, parseDay } from './i18n.js';
 import { dayInfo, rainedOn } from './forecast.js';
-import { glossy } from './weatherCodes.js';
-import { fmtTemp } from './units.js';
 import { FORECAST_DAYS } from './api.js';
 
 export function dayLabel(d, date) {
@@ -14,16 +12,26 @@ export function dayLabel(d, date) {
   return WEEKDAY_SHORT[date.getDay()];
 }
 
-/** focusData: the focused place's data; rows: every place's { data }. */
-export function dayTilesHtml({ todayIso, pastDays, selected, focusData, rows }) {
+/** Does this place expect (or did it get) rain on day d? */
+export function wetDay(data, d) {
+  if (!data) return false;
+  if (d < 0) return rainedOn(data, d);
+  const di = dayInfo(data, d);
+  return !!di && ((di.pprob || 0) >= 50 || (di.psum || 0) >= 1);
+}
+
+/**
+ * Day tiles: the past days to the right of today, then the week ahead. A tile says which day and whether it rained (past) or is
+ * expected to rain (ahead) in ANY of the places, with a small blue dot. High and low are in every place's own card.
+ */
+export function dayTilesHtml({ todayIso, pastDays, selected, rows }) {
   const base = parseDay(todayIso);
   let html = '';
   for (let d = -pastDays; d < FORECAST_DAYS; d++) {
     const date = addDays(base, d);
-    const di = focusData ? dayInfo(focusData, d) : null;
-    const wet = d < 0 && rows.some((r) => r.data && rainedOn(r.data, d));
-    const aria = `${WEEKDAY_FULL[date.getDay()]} ${date.getDate()}${d < 0 ? ' (מה שהיה)' : ''}${di ? ', ' + fmtTemp(di.hi) : ''}${wet ? ', ירד גשם' : ''}`;
-    html += `<button class="gp-day${d === selected ? ' on' : ''}${d < 0 ? ' past' : ''}" data-act="day" data-d="${d}" aria-pressed="${d === selected}" aria-label="${aria}"><span class="n">${dayLabel(d, date)}</span>${di ? `<img class="ic" src="${glossy(di.icon)}" alt=""><span class="h num">${fmtTemp(di.hi)}/${fmtTemp(di.lo)}</span>` : '<span class="ic"></span><span class="h"></span>'}${wet ? '<span class="wet"></span>' : ''}</button>`;
+    const wet = rows.filter((r) => r.data && wetDay(r.data, d)).length;
+    const aria = `${WEEKDAY_FULL[date.getDay()]} ${date.getDate()}${d < 0 ? ' (מה שהיה)' : ''}${wet ? (d < 0 ? ', ירד גשם' : ', צפוי גשם') + (rows.length > 1 ? ` ב-${wet} מקומות` : '') : ''}`;
+    html += `<button class="gp-day${d === selected ? ' on' : ''}${d < 0 ? ' past' : ''}" data-act="day" data-d="${d}" aria-pressed="${d === selected}" aria-label="${aria}"><span class="n">${dayLabel(d, date)}</span><span class="dn num">${date.getDate()}</span><i class="wd${wet ? ' on' : ''}" aria-hidden="true"></i></button>`;
   }
   return html;
 }

@@ -74,6 +74,6 @@ a version number anonymously). Same here: deliver each build directly when he as
   skill for it); he picked the "all places" variant. So this app does **not** follow his usual taste library
   (near-black, muted glow, ghost pills, monochrome icons): it uses Google's dark palette (page `#232429`, card
   `#2d2e33`, tile `#35383f`, text `#e9e9eb` / `#c0bfc4` / `#9f9fa1`, blue `#aec6f6`), glossy colour icons and
-  scenic banners (`www/icons/g-*.svg`, `b-*.svg`). Keep that look unless he asks for something else.
+  scenic banners (`www/icons/g-*.svg`, `b-*.svg`). Keep that look unless he asks for something else. (Nov 2026: he asked to apply his `pro-ui-principles` skill on top of it, so usability rules now shape layout and states, while palette, fonts, icons and card style stay Google's.)
 - Fonts: Google Sans Flex (Latin, open source) and Heebo (Hebrew), bundled in `www/fonts`; nothing loads from a CDN.
 - UI text is Hebrew, right-to-left. Numbers and chart time stay in `.num` (LTR) spans.
