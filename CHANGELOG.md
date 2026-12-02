@@ -3,6 +3,11 @@
 Every APK build that goes out gets a version, starting at v1. See `CLAUDE.md` for the release
 checklist (what has to be bumped/updated together).
 
+## v11 — 2026-12-02
+
+- **Day tiles show the country-wide rain.** Each day's tile at the top now shows the average rain over all your places
+  (mm; "יבש" when it is under 0.2 mm), instead of a dot. Rainy days are in blue. Past days show what fell, the coming days the forecast.
+
 ## v10 — 2026-11-29
 
 Look and usability pass by Yaniv's `pro-ui-principles` (the Google look itself is unchanged: same colours, fonts, cards).
