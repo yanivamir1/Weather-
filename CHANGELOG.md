@@ -3,6 +3,12 @@
 Every APK build that goes out gets a version, starting at v1. See `CLAUDE.md` for the release
 checklist (what has to be bumped/updated together).
 
+## v12 — 2026-12-05
+
+- **Day tiles show a weather icon for the country as a whole** (sun, clouds, rain, storm, snow, fog) above the date and the
+  average rain. If rain is the general picture (the average is 1 mm or more, or at least half of the places expect rain) the icon is
+  the commonest wet condition; otherwise the commonest dry one. Tiles are a little taller (100 px).
+
 ## v11 — 2026-12-02
 
 - **Day tiles show the country-wide rain.** Each day's tile at the top now shows the average rain over all your places
