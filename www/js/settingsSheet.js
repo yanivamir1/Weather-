@@ -1,6 +1,7 @@
 // Settings: text size, row spacing, units, how far back to look and the about line (version + data attribution).
 import { esc, icon, openSheet } from './dom.js';
 import { APP_VERSION } from './version.js';
+import { exportBackup, importBackup } from './backup.js';
 import { GOOGLE_CALLS_PER_PLACE, GOOGLE_FREE_CALLS, REASON_TEXT } from './google.js';
 
 const seg = (key, cur, opts) => `<div class="gp-seg" role="group">${opts.map(([v, l]) => `<button class="gp-chip${String(cur) === String(v) ? ' on' : ''}" data-set="${key}" data-v="${v}" aria-pressed="${String(cur) === String(v)}"><span dir="ltr">${esc(l)}</span></button>`).join('')}</div>`;
@@ -36,11 +37,31 @@ export function openSettings(settings, { onChange, onKey, googleInfo }) {
       ${s.source === 'google' ? googleBlock(googleInfo()) : ''}
       <div class="row"><span class="sl">ימים אחורה (מה היה)</span>${seg('pastDays', s.pastDays, [[3, '3'], [7, '7'], [14, '14'], [30, '30']])}</div>
       <div class="row"><span class="sl">המיקום שלי</span>${seg('showGps', s.showGps, [[true, 'מוצג'], [false, 'מוסתר']])}</div>
+      <h3 class="gs-grp">גיבוי</h3>
+      <div class="row col"><span class="sl">המקומות וההגדרות שלך (בלי מפתח Google)</span>
+        <div class="gp-seg" role="group"><button class="gp-chip on" data-bk="export">יצוא לקובץ</button><label class="gp-chip" for="bk-file" role="button" tabindex="0">יבוא מקובץ</label></div>
+        <input id="bk-file" type="file" accept="application/json,.json" hidden>
+        <div class="gs-note" id="bk-stat" role="status">היצוא פותח את תפריט השיתוף (שמירה בדרייב, שליחה לעצמך ועוד). היבוא מחליף את המקומות וההגדרות הקיימים.</div></div>
     </div>
     <div class="gs-about">מזג אוויר ${APP_VERSION}<br>נתונים: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). תחזית אופציונלית: Google Weather API, במפתח שלך.<br>רשימת יישובי ישראל: הלשכה המרכזית לסטטיסטיקה, וקואורדינטות מ-<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).<br>ימי עבר ושעות עבר מבוססים על ניתוח של מודלי מזג האוויר, לא על מד גשם.</div>`;
   const sheet = openSheet(html(settings));
   let cur = { ...settings };
+  sheet.addEventListener('change', async (e) => {
+    if (e.target.id !== 'bk-file' || !e.target.files[0]) return;
+    const stat = sheet.querySelector('#bk-stat');
+    try {
+      const n = await importBackup(e.target.files[0]);
+      stat.textContent = `שוחזרו ${n} מקומות. טוען מחדש…`;
+      setTimeout(() => location.reload(), 600);
+    } catch (err) { stat.textContent = `${err.message}. לא בוצע שינוי.`; }
+  });
   sheet.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-bk]')) {
+      const stat = sheet.querySelector('#bk-stat');
+      const r = await exportBackup();
+      stat.textContent = r.ok ? 'הגיבוי מוכן.' : `היצוא נכשל: ${r.error}`;
+      return;
+    }
     const save = e.target.closest('[data-gsave]');
     if (save) {
       const input = sheet.querySelector('#gkey'), stat = sheet.querySelector('#gstat');

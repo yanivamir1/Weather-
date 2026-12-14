@@ -3,6 +3,12 @@
 Every APK build that goes out gets a version, starting at v1. See `CLAUDE.md` for the release
 checklist (what has to be bumped/updated together).
 
+## v13 — 2026-12-14
+
+- **Export / import in Settings ("גיבוי")**: "יצוא לקובץ" saves your places, the "my location" row and your settings as one JSON file
+  (native share sheet on the phone, plain download in a browser); "יבוא מקובץ" restores it. The Google key is never part of the file.
+  Adds the Capacitor Filesystem and Share plugins.
+
 ## v12 — 2026-12-05
 
 - **Day tiles show a weather icon for the country as a whole** (sun, clouds, rain, storm, snow, fog) above the date and the
